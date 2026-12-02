@@ -1,0 +1,21 @@
+{
+  "displayName": "Chemprop property prediction (finetune)",
+  "description": "Trains a Chemprop v2 D-MPNN on a SMILES + property CSV (regression or classification), optionally initialised from the CheMeleon foundation model, and serves the trained model (optionally as a replicate ensemble).",
+  "gpuType": "T4",
+  "memory": "12Gi",
+  "cpu": 3,
+  "inputs": [
+    {"name": "csvFile", "type": "file", "extension": ["csv"], "required": true, "displayName": "Training data (SMILES + property)",
+     "descr": "CSV with a SMILES column and a numeric (regression) or 0/1 (classification) property column."},
+    {"name": "smilesColumn", "type": "text", "required": true, "default": "smiles", "displayName": "SMILES column",
+     "descr": "Column in the CSV that holds the SMILES strings."},
+    {"name": "propertyColumn", "type": "text", "required": true, "default": "target", "displayName": "Property column",
+     "descr": "Column in the CSV that holds the property to predict."},
+    {"name": "taskType", "type": "dropdown", "options": ["regression", "classification"], "default": "regression", "displayName": "Data type",
+     "descr": "regression: numerical property (logP, solubility). classification: categorical 0/1 property (active/inactive)."},
+    {"name": "validationMode", "type": "dropdown", "options": ["random", "custom"], "default": "random", "displayName": "Validation set",
+     "descr": "random: split the training CSV (see splitType and validationFraction). custom: use the validation CSV below, which needs the same columns; numReplicates is then forced to 1."},
+    {"name": "validationCsvFile", "type": "file", "extension": ["csv"], "required": false, "displayName": "Validation CSV",
+     "descr": "Only for validationMode=custom: a CSV with the same SMILES and property columns as the training CSV (at least 2 usable rows)."}
+  ]
+}
