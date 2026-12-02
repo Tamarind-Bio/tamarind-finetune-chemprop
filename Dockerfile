@@ -8,7 +8,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # The SDK from a pinned commit of the public repo (PyPI 0.7.1 lacks tm.log_dataset and @tm.splitter), then chemprop
-# at the version the built-in tool ships (tamarind-tools-chemprop: chemprop/__init__.py says 2.2.3).
+# at the version the built-in tool ships (the built-in tool's chemprop reports 2.2.3).
 # tensorboard is deliberately NOT installed: chemprop falls back to Lightning's CSVLogger, whose metrics.csv this
 # tool follows live (the built-in image behaves the same way).
 RUN pip install --no-cache-dir \
