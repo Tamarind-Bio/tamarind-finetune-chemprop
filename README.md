@@ -72,6 +72,8 @@ Only changes the platform forces, or that tracking needs:
   conditionals do not exist for custom tools, so `splitType`, `validationFraction` and `numReplicates` are always shown.
 - `learningRate` always has a value (the built-in form let it be blank, which means Chemprop's default schedule, but its
   default was 1e-3 so blank never happened in practice).
+- A SMILES or property cell that holds only spaces counts as blank in the training CSV, as it already did in the custom validation CSV:
+  its row is dropped. The built-in dropped only empty cells there, so such a row reached Chemprop and stopped the run.
 - Runs on a public image: `pytorch/pytorch` base with `pip install chemprop==2.2.3` instead of the built-in's private conda
   image. CheMeleon is baked from Zenodo (record 15460715, md5 checked) instead of Tamarind's model bucket.
 - Chemprop is started through `chemprop_launch.py`, which is the `chemprop` CLI with one change: Lightning's CSV logger

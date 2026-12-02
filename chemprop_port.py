@@ -47,6 +47,17 @@ class InputError(ValueError):
 
 # ------------------------------------------------------------------------------------------------ data preparation
 
+def drop_blank_rows(df: pd.DataFrame, columns: Sequence[str]) -> pd.DataFrame:
+    """Drop the rows with a missing value in any of `columns`; a whitespace-only cell counts as missing.
+
+    A whitespace-only cell is a blank the CSV reader kept as text, so a bare dropna keeps it, and chemprop then fails on it
+    (an invalid molecule, or a float cast of text). The one rule for the training and the validation frame."""
+    df = df.copy()
+    for col in columns:
+        df[col] = df[col].where(~df[col].astype(str).str.strip().eq(""))
+    return df.dropna(subset=list(columns))
+
+
 def prepare_training_data(
     csv_path: Path,
     smiles_col: str,
@@ -61,7 +72,7 @@ def prepare_training_data(
     for col in (smiles_col, property_col):
         if col not in df.columns:
             raise InputError(f"Column {col!r} is not in the training CSV. Available: {list(df.columns)[:20]}")
-    df = df.dropna(subset=[smiles_col, property_col])
+    df = drop_blank_rows(df, [smiles_col, property_col])
     input_csv = work_dir / "input.csv"
     df.to_csv(input_csv, index=False)
 
@@ -81,10 +92,7 @@ def prepare_training_data(
             "The validation CSV must have the same columns as the training CSV. "
             f"Missing: {missing}. Available: {list(vdf.columns)[:20]}"
         )
-    # A whitespace-only cell is a blank the CSV reader kept as text; treat it as missing like any other blank.
-    for col in (smiles_col, property_col):
-        vdf[col] = vdf[col].where(~vdf[col].astype(str).str.strip().eq(""))
-    vdf = vdf.dropna(subset=[smiles_col, property_col])
+    vdf = drop_blank_rows(vdf, [smiles_col, property_col])
     if vdf.empty:
         raise InputError(
             f"No rows remain in the validation CSV after dropping entries with a missing "

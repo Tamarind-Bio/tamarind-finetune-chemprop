@@ -131,6 +131,30 @@ def test_two_replicates_train_report_and_serve(env, monkeypatch, tmp_path, data)
     assert len(rows2) == 10 and "predicted_std" not in rows2[0] and rows2[0]["logP"] != "" and rows2[0]["note"] == "row0"
 
 
+@pytest.mark.parametrize("blank", ["", " ", "   ", "\t"])
+@pytest.mark.parametrize("column", ["smiles", "logP"])
+def test_blank_cells_are_dropped_from_the_training_and_validation_csv(tmp_path, monkeypatch, blank, column):
+    """A blank cell, whitespace-only ones included, drops its row from BOTH files, as the README says; clean rows are untouched."""
+    import chemprop_port as cp
+
+    monkeypatch.syspath_prepend(str(ROOT))
+
+    def write(name: str) -> Path:
+        rows = [["CCO", "1.5", "a"], ["CCC", "0.25", "b"], ["CCN", "-2", "c"], ["CCCl", "3", "d"]]
+        rows[1][0 if column == "smiles" else 1] = blank
+        path = tmp_path / name
+        with path.open("w", newline="") as handle:
+            csv.writer(handle).writerows([["smiles", "logP", "note"], *rows])
+        return path
+
+    train_in, valid_in = write("train.csv"), write("valid.csv")
+    train_out, valid_out = cp.prepare_training_data(train_in, "smiles", "logP", tmp_path / "work", "custom", valid_in)
+    for out in (train_out, valid_out):
+        rows = list(csv.DictReader(out.open()))
+        assert [r["note"] for r in rows] == ["a", "c", "d"], f"{out.name}: the row with the blank {column} cell must be gone"
+        assert [(r["smiles"], float(r["logP"])) for r in rows] == [("CCO", 1.5), ("CCN", -2.0), ("CCCl", 3.0)], out.name
+
+
 def test_custom_validation_csv_single_model(env, monkeypatch, data):
     _train(monkeypatch, env, data["train"], validationMode="custom", validationCsvFile=str(data["validation"]), numReplicates="2")
     out = _conformance(env)
