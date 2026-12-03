@@ -105,8 +105,11 @@ def select_checkpoints(artifact: Path, requested: Any, expected: int | None) -> 
 
 # ------------------------------------------------------------------------------------------------ results
 
-def merge_replicates(df, individual_path: Path, smiles_col: str, name: str, replicate_labels: list[int], predicted_smiles: list[str]) -> list[str]:
-    """Port of _merge_chemprop_replicates for one target: `<name>_replicate_<r>` per model plus `<name>_std` (population std)."""
+def merge_replicates(df, individual_path: Path, smiles_col: str, target: str, name: str, replicate_labels: list[int],
+                      predicted_smiles: list[str]) -> list[str]:
+    """Port of _merge_chemprop_replicates for one target: `<name>_replicate_<r>` per model plus `<name>_std` (population std).
+
+    `target` is the column chemprop wrote the prediction under; `name` is what it is called in `df` after the rename."""
     import pandas as pd
 
     n_models = len(replicate_labels)
@@ -119,12 +122,9 @@ def merge_replicates(df, individual_path: Path, smiles_col: str, name: str, repl
         raise RuntimeError(
             f"chemprop's {len(individual)} per-replicate rows do not match the {len(df)} predictions; refusing to pair them by position."
         )
-    members: list[tuple[int, str]] = []
-    for column in individual.columns:
-        match = re.match(r"^(.*)_model_(\d+)$", str(column))
-        if match and int(match.group(2)) < n_models:
-            members.append((int(match.group(2)), column))
-    members.sort()
+    # Only this target's own `<target>_model_<i>` columns are members. The file also carries the input column, whose name
+    # can end in `_model_<n>` too (the built-in skips such a prefix because it is not a target of `df`).
+    members = [(i, f"{target}_model_{i}") for i in range(n_models) if f"{target}_model_{i}" in individual.columns]
     if len(members) != n_models:
         raise RuntimeError(f"chemprop wrote {len(members)} of {n_models} per-replicate columns for {name}; refusing to report a partial ensemble.")
     derived = [f"{name}_std"] + [f"{name}_replicate_{replicate_labels[p]}" for p, _ in members]
@@ -231,7 +231,7 @@ class ChempropModel:
             target = others[0]
             df = df.rename(columns={target: "predicted"})
             if len(paths) > 1:
-                merge_replicates(df, tmp_path / "inference_results_individual.csv", smiles_col, "predicted", labels, predicted_smiles)
+                merge_replicates(df, tmp_path / "inference_results_individual.csv", smiles_col, target, "predicted", labels, predicted_smiles)
 
         prediction_columns = [c for c in df.columns if c != smiles_col]
         records = df.to_dict("records")

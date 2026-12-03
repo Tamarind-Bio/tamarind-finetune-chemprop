@@ -123,6 +123,19 @@ def test_two_replicates_train_report_and_serve(env, monkeypatch, tmp_path, data)
     mean = (float(rows[0]["predicted_replicate_0"]) + float(rows[0]["predicted_replicate_1"])) / 2
     assert float(rows[0]["predicted"]) == pytest.approx(mean, abs=1e-4)
 
+    # a SMILES column named like a member column (`<x>_model_<n>`) is an input column, not a replicate prediction
+    odd = tmp_path / "odd.csv"
+    with data["predict"].open() as src, odd.open("w", newline="") as dst:
+        table = list(csv.reader(src))
+        table[0][0] = "smiles_model_0"
+        csv.writer(dst).writerows(table)
+    preds_odd = tmp_path / "preds_odd.csv"
+    done = _predict(env, weights, preds_odd, csvFile=odd, smilesColumn="smiles_model_0", replicates="all")
+    assert done.returncode == 0, done.stdout + done.stderr
+    rows_odd = list(csv.DictReader(preds_odd.open()))
+    assert len(rows_odd) == 10 and rows_odd[0]["predicted"] != "" and rows_odd[0]["predicted_replicate_1"] != ""
+    assert {"predicted_std", "predicted_replicate_0", "predicted_replicate_1"} <= set(rows_odd[0])
+
     # default: the first replicate only, no ensemble columns; and a CSV upload keeps its other columns
     preds2 = tmp_path / "preds2.csv"
     done = _predict(env, weights, preds2, csvFile=data["predict"], smilesColumn="smiles")
