@@ -110,6 +110,9 @@ def main() -> None:
         train_file, smiles_col, property_col, work, inputs["validationMode"], validation_file
     )
     cmd = cp.build_train_command(hp, inputs, input_csv, validation_csv, output_dir, work)
+    # With useFoundation the encoder starts from the CheMeleon weights (--from-foundation, the only weights in the
+    # image); without it there are no pretrained weights, so the architecture is recorded, as the built-in tool does.
+    tm.base_model("CheMeleon" if hp["useFoundation"] else "chemprop-dmpnn")
 
     clock = tm_track.StepClock()
     follower = cp.MetricsFollower(output_dir, clock).start()
