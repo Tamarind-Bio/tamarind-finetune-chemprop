@@ -6,16 +6,16 @@
   "cpu": 3,
   "inputs": [
     {"name": "csvFile", "type": "file", "extension": ["csv"], "required": true, "displayName": "Training data (SMILES + property)",
-     "descr": "CSV with a SMILES column and a numeric (regression) or 0/1 (classification) property column."},
-    {"name": "smilesColumn", "type": "text", "required": true, "default": "smiles", "displayName": "SMILES column",
-     "descr": "Column in the CSV that holds the SMILES strings."},
-    {"name": "propertyColumn", "type": "text", "required": true, "default": "target", "displayName": "Property column",
-     "descr": "Column in the CSV that holds the property to predict."},
+     "descr": "CSV with a SMILES column and a numeric (regression) or 0/1 (classification) property column.", "example": "chemprop-finetune-example.csv"},
+    {"name": "smilesColumn", "type": "column", "required": true, "default": "smiles", "displayName": "SMILES column",
+     "descr": "Column in the CSV that holds the SMILES strings.", "csvField": "csvFile", "example": "smiles"},
+    {"name": "propertyColumn", "type": "column", "required": true, "default": "target", "displayName": "Property column",
+     "descr": "Column in the CSV that holds the property to predict.", "csvField": "csvFile", "example": "expt"},
     {"name": "taskType", "type": "dropdown", "options": ["regression", "classification"], "default": "regression", "displayName": "Data type",
-     "descr": "regression: numerical property (logP, solubility). classification: categorical 0/1 property (active/inactive)."},
+     "descr": "regression: numerical property (logP, solubility). classification: categorical 0/1 property (active/inactive).", "style": "tabs", "optionsDescr": {"regression": {"displayName": "Numerical", "descr": "Regression on numerical data (e.g., logP, solubility)"}, "classification": {"displayName": "Categorical", "descr": "Classification on categorical data (e.g., active/inactive)"}}},
     {"name": "validationMode", "type": "dropdown", "options": ["random", "custom"], "default": "random", "displayName": "Validation set",
      "descr": "random: split the training CSV (see splitType and validationFraction). custom: use the validation CSV below, which needs the same columns; numReplicates is then forced to 1."},
     {"name": "validationCsvFile", "type": "file", "extension": ["csv"], "required": false, "displayName": "Validation CSV",
-     "descr": "Only for validationMode=custom: a CSV with the same SMILES and property columns as the training CSV (at least 2 usable rows)."}
+     "descr": "Only for validationMode=custom: a CSV with the same SMILES and property columns as the training CSV (at least 2 usable rows).", "conditionals": [{"otherSettingName": "validationMode", "otherSettingValue": "custom", "checkType": "equals"}]}
   ]
 }
