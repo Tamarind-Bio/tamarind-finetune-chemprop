@@ -12,7 +12,7 @@ RUN apt-get update \
 # tensorboard is deliberately NOT installed: chemprop falls back to Lightning's CSVLogger, whose metrics.csv this
 # tool follows live (the built-in image behaves the same way).
 RUN pip install --no-cache-dir \
-    https://github.com/Tamarind-Bio/tamarind-cli/archive/c8aca7ebf7a488032334caa7f3eb719caeb75183.tar.gz \
+    https://github.com/Tamarind-Bio/tamarind-cli/archive/554fe2fa18afdbae9002a812851482837d033a8c.tar.gz \
     chemprop==2.2.3
 
 # CheMeleon foundation weights (used when useFoundation is on). chemprop reads $HOME/.chemprop/chemeleon_mp.pt and
