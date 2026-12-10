@@ -66,16 +66,19 @@ def _read_inputs() -> dict[str, str]:
             [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
             description="Train N models on N different random splits (not k-fold); all N are served as an ensemble. "
             "Changes the validation set: do not sweep it. Forced to 1 with a custom validation CSV.",
+            conditionals=[{"otherSettingName": "validationMode", "checkType": "not-equals", "otherSettingValue": "custom"}],
         ),
         "splitType": tm.Choice(
             "scaffold_balanced",
             ["random", "scaffold_balanced", "kmeans"],
             description="How to split the training CSV (random validation mode only). Changes the validation set: do not sweep it.",
+            conditionals=[{"otherSettingName": "validationMode", "checkType": "not-equals", "otherSettingValue": "custom"}],
         ),
         "validationFraction": tm.Float(
             0.2, 0.05, 0.5,
             description="Fraction of the training CSV held out as validation (random validation mode only). "
             "Changes the validation set: do not sweep it.",
+            conditionals=[{"otherSettingName": "validationMode", "checkType": "not-equals", "otherSettingValue": "custom"}],
         ),
         "useFoundation": tm.Bool(
             False, description="Initialise the D-MPNN encoder from the CheMeleon foundation model (depth and hiddenDim are then set by it)"
